@@ -4,6 +4,7 @@ import { useState } from "react";
 import { MotionConfig } from "framer-motion";
 import { Songbook } from "./Songbook";
 import { Together } from "./Together";
+import { MagicBall } from "./MagicBall";
 import { IntroScreen } from "./IntroScreen";
 import { ASCIIWinterBackground } from "./ASCIIWinterBackground";
 import { LetterSection } from "./LetterSection";
@@ -28,6 +29,7 @@ export default function Experience() {
               <Photos />
               <Songbook />
               <Together />
+              <MagicBall />
               <WishesSection />
               <FireflyGarden />
               <WinterGarden />

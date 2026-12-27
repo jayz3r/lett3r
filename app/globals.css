@@ -3,6 +3,7 @@
 @import "./pages.css";
 @import "./azema.css";
 @import "./story.css";
+@import "./magic.css";
 
 :root {
   color-scheme: dark;

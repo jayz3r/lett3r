@@ -56,7 +56,7 @@ function hair(c:Ctx,turn:number,breeze:number){
   c.restore();
 }
 
-function head(c:Ctx,girl:boolean,side:number,front:number,blink:boolean,tilt:number){
+export function head(c:Ctx,girl:boolean,side:number,front:number,blink:boolean,tilt:number){
   c.save();c.rotate(tilt);if(side<0)c.scale(-1,1);
   const f=abs(side), back=ease(-front,.12,.88);
   const locks=shade(c,-38,-22,30,18,"#fca462","#723937","#221828","#111322");
