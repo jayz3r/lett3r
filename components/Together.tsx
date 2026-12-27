@@ -1,15 +1,15 @@
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { useInView, useReducedMotion } from "framer-motion";
 import { Pause, Play, RotateCcw } from "lucide-react";
 import { letter } from "@/data/letter";
 import { drawDance, duration } from "./dance";
 import { useMusic } from "./MusicToggle";
 
-function Flurry(){
+const Flurry=memo(function Flurry(){
   return <div className="flurry" aria-hidden>{Array.from({length:78},(_,i)=>
     <i key={i} style={{left:(i*57.83%108)+"%",width:(1+i%4)+"px",aspectRatio:"1",
       opacity:.25+i%7*.09,animationDelay:(-(i*5.64)%18)+"s",animationDuration:(6+i%10)+"s"}}/>)}</div>
-}
+});
 
 function Snowman(){
   const canvas=useRef<HTMLCanvasElement>(null);
@@ -27,6 +27,7 @@ function Snowman(){
     const ctx=el.getContext("2d")!;
     let frame=0;
     let started=false;
+    let sized=false;
     let lastCaption="";
     const lines=letter.together.captions;
     function paint(){
@@ -40,8 +41,12 @@ function Snowman(){
       if(lastCaption!==line){lastCaption=line;setCaption(line)}
     }
     function resize(){
-      const ratio=Math.min(2,window.devicePixelRatio,1800/Math.max(el.clientWidth,1));
-      el.width=Math.round(el.clientWidth*ratio);el.height=Math.round(el.clientHeight*ratio);
+      const {clientWidth,clientHeight}=el;
+      const ratio=Math.min(2,window.devicePixelRatio,1800/Math.max(clientWidth,1));
+      const width=Math.round(clientWidth*ratio),height=Math.round(clientHeight*ratio);
+      if(sized && el.width===width && el.height===height)return;
+      sized=true;
+      el.width=width;el.height=height;
       paint();
     }
     function update(){

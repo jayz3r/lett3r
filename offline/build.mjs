@@ -1,10 +1,16 @@
 import { build } from "esbuild";
 import fs from "node:fs";
 import path from "node:path";
+import { createHash } from "node:crypto";
 
 // Run from the Next.js project root after npm run build.
 const root = process.cwd();
 const exported = path.join(root, "out");
+const web = process.argv[2] === "--web";
+const destination = web ? path.join(process.argv[3] ?? "web", "index.html")
+  : process.argv[2] ?? "Letter-2027.html";
+const assets = path.join(path.dirname(destination), "assets");
+if (web) fs.mkdirSync(assets, {recursive:true});
 function read(url) {
   return fs.readFileSync(path.join(exported, url));
 }
@@ -12,7 +18,13 @@ const types = {".svg":"image/svg+xml",".webp":"image/webp",".mp3":"audio/mpeg","
 function embed(url) {
   const type = types[path.extname(url)];
   if (!type) throw Error("Unexpected resource " + url);
-  return "data:" + type + ";base64," + read(url).toString("base64");
+  const bytes = read(url);
+  if (web) {
+    const filename = createHash("sha256").update(bytes).digest("hex").slice(0,20) + path.extname(url);
+    fs.writeFileSync(path.join(assets,filename),bytes);
+    return "./assets/" + filename;
+  }
+  return "data:" + type + ";base64," + bytes.toString("base64");
 }
 
 const original = read("/index.html").toString();
@@ -47,6 +59,5 @@ const html = '<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">' +
   '<link rel="icon" href="'+embed("/heart.svg")+'"><style>'+css+'</style></head>' +
   '<body><div id="root"></div><noscript>'+fallback+'</noscript><script>'+script+'</script>' +
   '<!--\n'+licenses.replaceAll("--","—")+'\n--></body></html>';
-const destination = process.argv[2] ?? "Letter-2027.html";
 fs.writeFileSync(destination,html);
 console.log(destination, Buffer.byteLength(html), "bytes");

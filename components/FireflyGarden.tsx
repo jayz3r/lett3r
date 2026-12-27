@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Moon, Sun } from "lucide-react";
+import { useInView } from "framer-motion";
 import { letter } from "@/data/letter";
 import { seededRandom } from "./AnimatedStars";
 
@@ -31,11 +32,14 @@ function lantern() {
 
 export function FireflyGarden() {
   const canvas=useRef<HTMLCanvasElement>(null);
+  const nearby=useInView(canvas,{once:true,margin:"500px 0px"});
   const [day,setDay]=useState(false);
   const [current,setCurrent]=useState(0);
   const word=letter.gardenWords[current];
+  const activeWord=useRef<string>(word);
   const drawShape = useRef<(word:string)=>void>(()=>{});
   useEffect(()=>{
+    if(!nearby)return;
     const node=canvas.current!;
     const ctx=node.getContext("2d")!;
     const reduced=matchMedia("(prefers-reduced-motion: reduce)");
@@ -45,9 +49,11 @@ export function FireflyGarden() {
       speed:.42+random()*.9,phase:random()*6.28,
       radius:i<1340?.65+random()*.7:1+random()*2,
     }));
-    let w=0,h=0,scale=0,frame=0,t=0,last=0,shown=false,flight=0,activeWord:string=letter.gardenWords[0];
+    let w=0,h=0,scale=0,frame=0,t=0,last=0,shown=false,flight=0;
+    const shapes=new Map<string,ReturnType<typeof pattern>>();
     function target(word:string) {
-      const pixels=pattern(word);
+      const pixels=shapes.get(word) ?? pattern(word);
+      shapes.set(word,pixels);
       for (const bug of bugs) {
         const point=pixels[Math.floor(random()*pixels.length)];
         bug.dx=point.x;bug.dy=point.y;
@@ -90,10 +96,14 @@ export function FireflyGarden() {
       last=performance.now();draw(0);
       if(!reduced.matches)frame=requestAnimationFrame(animate);
     }
+    drawShape.current=target;
+    target(activeWord.current);
     let disposed=false;
-    drawShape.current=(next)=>{activeWord=next;target(next);};
-    target(activeWord);
-    document.fonts.ready.then(()=>{if(!disposed)target(activeWord);});
+    if(document.fonts.status==="loading")document.fonts.ready.then(()=>{
+      if(disposed)return;
+      shapes.clear();
+      target(activeWord.current);
+    });
     const resize=new ResizeObserver(update);
     const observer=new IntersectionObserver(([entry])=>{shown=entry.isIntersecting;update();},{threshold:.22});
     resize.observe(node);observer.observe(node);
@@ -104,10 +114,11 @@ export function FireflyGarden() {
       document.removeEventListener("visibilitychange",update);
       reduced.removeEventListener("change",update);
     };
-  },[]);
+  },[nearby]);
   function next() {
     const n=(current+1)%letter.gardenWords.length;
-    setCurrent(n);drawShape.current(letter.gardenWords[n]);
+    activeWord.current=letter.gardenWords[n];
+    setCurrent(n);drawShape.current(activeWord.current);
   }
   return (
     <section className="meadow" aria-label="Цветы для Аземы" data-day={day}>

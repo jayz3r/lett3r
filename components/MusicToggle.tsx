@@ -31,13 +31,18 @@ export function MusicToggle({ children, opened }: { children: ReactNode; opened:
       return;
     }
     const request = new AbortController();
-    fetch(source, {signal:request.signal})
+    // A range-capable host lets the player seek without a full download.
+    fetch(source, {signal:request.signal, headers:{Range:"bytes=0-0"}})
       .then(response => {
+        if (response.status === 206) {
+          void response.body?.cancel();
+          return null;
+        }
         if (!response.ok) throw new Error("Audio unavailable");
         return response.blob();
       })
       .then(blob => {
-        if (!request.signal.aborted) seekable.current = URL.createObjectURL(blob);
+        if (blob && !request.signal.aborted) seekable.current = URL.createObjectURL(blob);
       })
       .catch(() => { /* The original media URL remains usable. */ })
       .finally(() => { if (!request.signal.aborted) setPreparing(false); });
