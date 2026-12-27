@@ -1,0 +1,54 @@
+@import "tailwindcss";
+@import "./opening.css";
+@import "./pages.css";
+@import "./azema.css";
+@import "./story.css";
+
+:root {
+  color-scheme: dark;
+  --night: #080d19;
+  --milk: #fffbf0;
+  --gold: #ffe0a2;
+  --ice: #c3d2eb;
+  --display: "Cormorant Garamond", Georgia, serif;
+  --book: "EB Garamond", Georgia, serif;
+  --mono: "IBM Plex Mono", Consolas, monospace;
+  --edge-x: clamp(1.25rem, 3.65vw, 4.5rem);
+  --edge-y: clamp(1.35rem, 4.3svh, 3.6rem);
+}
+
+body { margin: 0; background: var(--night); color: var(--milk); font-family: var(--book); }
+main { isolation: isolate; overflow: clip; }
+button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 2px solid #ffd78b; outline-offset: 6px; }
+button:disabled { cursor: default; }
+::selection { color: #2b2341; background-color: #f9deb2; }
+
+h1, h2, h3 { font-family: var(--display); font-weight: 500; text-wrap: balance; }
+em { font-style: italic; }
+.winter { z-index: 1; color: #d2e0ff; }
+.flake { position: absolute; top: -3rem; font-family: var(--mono); animation: snow linear infinite; }
+@keyframes snow {
+  0% { transform: translate3d(0, 0, 0); }
+  25% { transform: translate3d(2.8vw, 28vh, 0); }
+  60% { transform: translate3d(-1vw, 67vh, 0); }
+  100% { transform: translate3d(2vw, calc(100vh + 5rem), 0); }
+}
+@keyframes twinkle {
+  0%, 100% { opacity: .45; }
+  42% { opacity: 1; }
+  74% { opacity: .68; }
+}
+@keyframes pulse { 0%, 100% { opacity: .73; } 48% { opacity: 1; } }
+@media (max-width: 650px) {
+  .flake:nth-child(n+45) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
+  .flake { display: none; }
+  .ornament span { opacity: 1 !important; }
+}
