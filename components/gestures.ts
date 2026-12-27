@@ -3,11 +3,11 @@ import {head} from "./dance";
 export const gestures = [
   {id:"heart", label:"Сердечко из двух пальцев", seconds:3.65, still:2},
   {id:"antlers", label:"Ладони у висков", seconds:3.95, still:1.82},
-  {id:"letter", label:"Буква А из пальцев", seconds:3.6, still:2.35},
+  {id:"letter", label:"Буква А из пальцев", seconds:4.55, still:3.65},
   {id:"nose", label:"Две ладони у носа", seconds:4.1, still:2.02},
   {id:"linked", label:"Пальцы в замок, ладони вперёд", seconds:4.5, still:2.8},
   {id:"beckon", label:"Согнутый указательный палец", seconds:3.85, still:1.4},
-  {id:"pinch", label:"Колечко скользит по пальцу", seconds:5.5, still:2.5}
+  {id:"pinch", label:"Фокус с исчезающим пальцем", seconds:5.5, still:2.4}
 ] as const;
 type Gesture=typeof gestures[number]["id"];
 type C=CanvasRenderingContext2D;
@@ -143,38 +143,72 @@ function spread(c:C,wave:number,wide=1){
   crease(c,"M-14 -30Q0 -23 10 -29M5 -8Q2 -20 18 -28");
 }
 function letterTop(c:C){
-  palm(c,"M-11 -6Q-34 19 -27 46Q-9 54 18 44L15 3Q8 -8 -11 -6Z");
-  finger(c,-19,36,-23,59,-28,84,11);
-  finger(c,-9,41,-1,62,6,86,11);
-  finger(c,2,36,14,59,13,45,10);
-  finger(c,12,34,24,54,22,38,9);
-  crease(c,"M-16 8L-20 28M-6 8L-9 26M3 10L2 23");
+  palm(c,"M-12 -6Q-32 10 -27 37Q-10 47 16 36L15 3Q8 -8 -12 -6Z");
+  finger(c,1,30,12,57,12,39,10);
+  finger(c,11,28,25,49,21,33,9);
+  crease(c,"M-15 6L-20 26M-6 8L-8 24M4 9L3 23");
+  finger(c,-15,37,-29,73,-43,109,12);
+  finger(c,-9,37,5,73,19,109,12);
 }
 function point(c:C){
   palm(c,"M-5 -12Q15 -32 44 -24Q59 -21 52 12Q26 20 -6 13Z");
-  finger(c,32,-19,66,-23,102,-17,11);
+  // The extended finger passes in front of the other hand.
   finger(c,44,-6,69,-2,52,6,10);
   finger(c,39,2,58,7,45,14,10);
   finger(c,32,9,48,17,35,20,9);
   crease(c,"M6 -8Q22 -17 38 -16");
 }
-function across(c:C){
-  finger(c,21,-14,42,-21,53,-42,12,true);
+// Trace the two fingers and then the crossbar, staying in wrist space
+// so the light moves with both hands even after the animation stops.
+function traceA(c:C,t:number){
+  const slants=smooth(t,1.55,2.55),bar=smooth(t,2.52,2.96);
+  if(!slants)return;
+  c.save();
+  c.shadowColor="#ff983b";c.shadowBlur=4*c.canvas.width/320;
+  const a=slants*2,b=Math.min(1,a);
+  const x=a<=1?-30*(1-a):30*(a-1), y=71*Math.abs(1-a);
+  const d="M-30 71L"+(-30+30*b)+" "+(71-71*b)+(a>1?"L"+x+" "+y:"")+
+    (bar?"M-19 45H"+(-19+38*bar):"");
+  paint(c,d,"","#ad5326",4.8);
+  paint(c,d,"","#ffeb89",3.6);
+  paint(c,d,"","#fffde8",2.1);
+  const glow=1-smooth(t,2.96,3.34);
+  if(glow)star(c,bar?-19+38*bar:x,bar?45:y,6*glow,"#fffdd8");
+  if(a>1)star(c,0,0,4+3*sin(PI*smooth(t,2.98,3.68)),"#fffce2");
+  c.restore();
+}
+function across(c:C,fold:number){
+  finger(c,20,-14,36,-24,44,-42,12,true);
+  // Curl the far phalanx behind the knuckle, then hide it behind the
+  // middle finger. Only the rounded bend of the index remains visible.
+  if(fold<1)finger(c,62,-27,93-29*fold,-27+12*fold,94-45*fold,-27+14*fold,11,fold>.6);
   palm(c,"M-3 -11Q18 -31 46 -29Q52 -9 46 10Q19 7 -4 14Z");
-  finger(c,38,-23,63,-27,92,-27,10);
+  finger(c,38,-25,51,-27,62,-27,12);
+  crease(c,"M58 -31Q62 -27 59 -23");
   finger(c,40,-13,76,-14,102,-15,10);
-  finger(c,39,-3,71,-1,96,-3,10);
-  finger(c,35,6,67,12,82,13,9);
+  finger(c,39,-1,71,-1,96,-3,10);
+  finger(c,35,9,67,13,82,16,9);
 }
-function loop(c:C,flex:number){
-  finger(c,-9,-45,-24,-74,-31,-89+8*flex,11);
-  finger(c,1,-44,-1,-70,-5,-96+6*flex,10);
-  finger(c,13,-40,19,-64,17,-80+5*flex,9);
+function loop(c:C,pull:number){
+  finger(c,-9,-45,-25,-74,-36+10*pull,-89,11);
+  finger(c,1,-44,-1,-70,-5+8*pull,-96,10);
+  finger(c,13,-40,19,-64,18+7*pull,-80,9);
   palm(c,"M-9 3Q-29 -31 -23 -48Q-4 -56 18 -45Q25 -25 14 4Z");
-  finger(c,-6,-27,-38,-39,-48,-26,12,true);
   crease(c,"M-6 -13Q13 -21 12 -34");
+  // The tucked thumb substitutes for the tip, in line with the folded
+  // index. The other index hooks over their meeting point in front.
+  finger(c,-10,-15,-32,-44,-48,-27,12,true);
+  finger(c,-48,-27,-39,-27,-26,-27,11);
+  ellipse(c,-27,-27.4,4.5,3.1,"#ffdfc5");
 }
-function hook(c:C){finger(c,-19,-47,-52,-58,-49,-23,12)}
+function hook(c:C){
+  const d="M-17 -46Q-36 -55 -43 -42Q-48 -33 -49 -16";
+  paint(c,d,"",line,14);
+  paint(c,d,"","#e99572",12.3);
+  paint(c,"M-17 -47Q-37 -55 -43 -43Q-49 -33 -50 -17","",peach,9.5);
+  crease(c,"M-47 -37Q-44 -35 -40 -35");
+  ellipse(c,-49.5,-17,3.9,4.7,"#ffdfc5",.12);
+}
 function chain(c:C,fold:number){
   palm(c,"M-4 -12Q26 -34 53 -21L54 17Q28 33 -6 13Z");
   finger(c,11,11,3,28,8,54-13*fold,13);
@@ -260,9 +294,17 @@ export function drawGesture(c:C,id:Gesture,t:number){
       }break;
     }
     case "letter":{
-      const cross=smooth(t,.8,1.57);
-      arm(1,277,145,202,154+breath,()=>letterTop(c));
-      arm(-1,55,270,71+34*cross,259-41*cross+breath,()=>point(c),{angle:-.26*(1-cross)});
+      const cross=smooth(t,.87,1.55);
+      const apexX=190,apexY=163+breath;
+      const bar=arm(-1,55,270,apexX-87-25*(1-cross),apexY+63+37*(1-cross),()=>point(c),{angle:-.22*(1-cross)});
+      arm(1,273,113,apexX+12,apexY-37,()=>letterTop(c));
+      // Keep the curled fingers behind the legs of the A. Only the
+      // horizontal index crosses in front of them.
+      const crossbar=bar(()=>finger(c,37,-18,77,-18,114,-18,11));
+      overlay=()=>{
+        crossbar();
+        c.save();c.translate(apexX,apexY);traceA(c,t);c.restore();
+      };
       break;
     }
     case "nose":{
@@ -285,10 +327,11 @@ export function drawGesture(c:C,id:Gesture,t:number){
       };break;
     }
     case "pinch":{
-      const slide=sin((t-1.25)*3.6);
-      const wx=207+17*slide;
-      const over=arm(1,238,283,wx,219+breath-25*(1-join),()=>loop(c,slide));
-      arm(-1,40,272,83,221+breath,()=>across(c));
+      const pull=smooth(t,1.62,2.12)-smooth(t,2.77,3.27)+smooth(t,3.76,4.3);
+      const fold=smooth(t,1.07,1.42);
+      const Y=225+breath;
+      const over=arm(1,235+20*pull,283,194+35*pull+22*(1-join),Y-9*pull-29*(1-join),()=>loop(c,pull));
+      arm(-1,40,272,83-6*pull,Y,()=>across(c,fold));
       overlay=over(()=>hook(c));break;
     }
   }
