@@ -14,7 +14,7 @@ if (web) fs.mkdirSync(assets, {recursive:true});
 function read(url) {
   return fs.readFileSync(path.join(exported, url));
 }
-const types = {".svg":"image/svg+xml",".webp":"image/webp",".mp3":"audio/mpeg",".woff2":"font/woff2"};
+const types = {".svg":"image/svg+xml",".webp":"image/webp",".mp3":"audio/mpeg",".mp4":"video/mp4",".woff2":"font/woff2"};
 function embed(url) {
   const type = types[path.extname(url)];
   if (!type) throw Error("Unexpected resource " + url);
@@ -47,6 +47,7 @@ const source = result.outputFiles[0].text;
 if (!source.includes('"/reflections.mp3"')) throw Error("Missing song");
 const script = source.replaceAll('"/reflections.mp3"',JSON.stringify(embed("/reflections.mp3")))
   .replaceAll('"/snowman.mp3"',JSON.stringify(embed("/snowman.mp3")))
+  .replace(/"(\/memories\/[a-z]+\.(?:webp|mp4))"/g,(_,url)=>JSON.stringify(embed(url)))
   .replace(/"(\/album\/\d\d\.webp)"/g,(_,url)=>JSON.stringify(embed(url)))
   .replace(/<\/script/gi,"<\\/script");
 const title=original.match(/<title>.*?<\/title>/)[0];

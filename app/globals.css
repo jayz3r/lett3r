@@ -4,6 +4,7 @@
 @import "./azema.css";
 @import "./story.css";
 @import "./magic.css";
+@import "./memories.css";
 
 :root {
   color-scheme: dark;
