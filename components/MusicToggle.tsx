@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Music2 } from "lucide-react";
+import { Moments } from "./Moments";
 
 type Player = { dance: React.RefObject<HTMLAudioElement|null>; playing: boolean; error: boolean; preparing: boolean; toggle: () => void; pause: () => void; track: React.RefObject<HTMLAudioElement|null>; playFrom: (at:number) => void };
 const MusicContext = createContext<Player | null>(null);
@@ -108,6 +109,7 @@ export function MusicToggle({ children, opened }: { children: ReactNode; opened:
           : <Music2 size={16} strokeWidth={1.6} aria-hidden />}
         <span>{active ? "Пауза" : error ? "Повторить" : "Reflections"}</span>
       </button>
+      {opened && <Moments compact={compact}/>}
       {children}
     </MusicContext.Provider>
   );

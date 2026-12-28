@@ -5,6 +5,7 @@
 @import "./story.css";
 @import "./magic.css";
 @import "./memories.css";
+@import "./moments.css";
 
 :root {
   color-scheme: dark;

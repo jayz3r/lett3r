@@ -87,10 +87,14 @@
   .beginning-pair .thread { width:43%; transform:translate(-50%,-50%) rotate(12deg) }
   .kiss-pair .thread { width:30% }
 }
-.binding[data-open=false],.binding[data-opening=true] { background:transparent;box-shadow:none }
+.binding:not([data-cover=open]) { background:transparent;box-shadow:none }
 .binding[data-open=false] { transform:translateX(-25%);margin-bottom:9rem }
-.binding[data-opening=true] { animation:open-card .95s cubic-bezier(.35,.12,.22,1) both }
-.binding[data-opening=true] .spread > .verso { visibility:hidden }
+.binding[data-cover=opening],.binding[data-cover=closing] { animation:open-card .95s var(--turn-ease) both }
+.binding[data-cover=closing],.binding[data-cover=closing] .cover-turn { animation-direction:reverse }
+.binding:not([data-cover=open]) .spread > .verso { visibility:hidden }
+.binding[data-cover=opening] + .book-options {animation:show-controls .95s both}
+.binding[data-cover=closing] + .book-options {animation:show-controls .5s reverse both}
+@keyframes show-controls {0%,48%{opacity:0;translate:0 6px}100%{opacity:1;translate:0 0}}
 @keyframes open-card { from {transform:translateX(-25%)} to {transform:none} }
 .book-cover,.velvet { position:absolute;inset:0 }
 .book-cover { left:50%;width:50% }
@@ -117,7 +121,3 @@
   display:flex;align-items:center;gap:.65rem;white-space:nowrap;
 }
 .shut-book { font:400 .8rem var(--mono);color:#ffddbf;padding:1rem;text-decoration:underline;text-underline-offset:4px }
-@media(prefers-reduced-motion:reduce) {
-  .binding[data-opening=true] .spread > .verso { visibility:visible }
-  .binding[data-opening=true] .flipping { display:none }
-}

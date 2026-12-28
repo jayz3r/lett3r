@@ -67,8 +67,9 @@ function Cover(){
 }
 
 export function Songbook() {
-  const [opened,setOpened]=useState(false);
-  const [opening,setOpening]=useState(false);
+  const [cover,setCover]=useState<"closed"|"opening"|"open"|"closing">("closed");
+  const opened=cover!=="closed";
+  const moving=cover==="opening" || cover==="closing";
   const [spread,setSpread]=useState<Spread>({now:0});
   const [follow,setFollow]=useState(true);
   const [inChorus,setChorus]=useState(false);
@@ -76,18 +77,28 @@ export function Songbook() {
   const reduce=useReducedMotion();
   const bookRef=useRef<HTMLDivElement>(null);
   const touch=useRef<[number,number]|null>(null);
-  const swiped=useRef(false);
+  const swipedAt=useRef(-Infinity);
   const {now,before,forward}=spread;
+  function finishCover(closed:boolean){
+    setCover(closed?"closed":"open");
+    if(closed)setSpread({now:0});
+    requestAnimationFrame(()=>bookRef.current?.querySelector<HTMLButtonElement>(
+      closed ? ".book-cover" : ".leaves button:last-child"
+    )?.focus({preventScroll:true}));
+  }
+  useEffect(()=>{
+    if(!reduce)return;
+    if(moving)finishCover(cover==="closing");
+    setSpread(old=>({now:old.now}));
+  },[reduce]);
   function toggleCover(){
+    if(moving)return;
     if(opened && syncing)pause();
-    setOpening(!opened && !reduce);
-    setOpened(!opened);
-    setSpread({now:0});
+    setSpread({now:opened && !reduce ? now : 0});
     setFollow(true);
     setChorus(false);
-    requestAnimationFrame(()=>bookRef.current?.querySelector<HTMLButtonElement>(
-      opened ? ".book-cover" : ".leaves button:last-child"
-    )?.focus({preventScroll:true}));
+    if(!reduce)setCover(opened?"closing":"opening");
+    else finishCover(opened);
   }
   function turn(n:number,forward?:boolean) {
     setSpread(old=>old.now===n ? old : reduce ? {now:n} :
@@ -103,13 +114,13 @@ export function Songbook() {
     touch.current=null;
     const dx=e.changedTouches[0].clientX-x;
     if(Math.abs(dx)>27 && Math.abs(dx)>Math.abs(e.changedTouches[0].clientY-y)){
-      swiped.current=true;
+      swipedAt.current=performance.now();
       step(dx<0?1:-1);
     }
   }
   useEffect(()=>{
     const audio=track.current;
-    if(!opened || !audio)return;
+    if(cover!=="open" || !audio)return;
     function tick(){
       const t=audio!.currentTime;
       const active=t>=chorusStart-.15 && t<chorusEnd;
@@ -122,7 +133,7 @@ export function Songbook() {
     tick();
     audio.addEventListener("timeupdate",tick);
     return ()=>audio.removeEventListener("timeupdate",tick);
-  },[opened,follow,playing,track,reduce]);
+  },[cover,follow,playing,track,reduce]);
 
   const syncing=follow && inChorus && playing && !error;
   function chorus(){
@@ -140,13 +151,13 @@ export function Songbook() {
   return (
     <section className="songbook" aria-label="Музыкальная открытка Reflections"
       onKeyDown={e=>{
-        if(!opened)return;
+        if(cover!=="open")return;
         if(e.key==="ArrowRight" || e.key==="ArrowLeft"){
           e.preventDefault();step(e.key==="ArrowRight"?1:-1);
         }
       }}>
       <Song/>
-      <div className="binding" ref={bookRef} data-open={opened} data-opening={opening}>
+      <div className="binding" ref={bookRef} data-open={opened} data-cover={cover}>
         {!opened ? <button className="book-cover" aria-label="Открыть открытку Reflections"
           type="button" onClick={toggleCover}>
           <Cover/>
@@ -155,28 +166,29 @@ export function Songbook() {
         <div className="spread" aria-hidden>
           <Half n={before!==undefined&&forward?before:now}/>
           <Half n={before!==undefined&&!forward?before:now} right/>
-          {opening && <span className="flipping ahead" onAnimationEnd={e=>{
-            if(e.currentTarget===e.target)setOpening(false);
+          {moving && <span className="flipping ahead cover-turn" onAnimationEnd={e=>{
+            if(e.currentTarget===e.target)finishCover(cover==="closing");
           }}>
             <span className="front"><Cover/></span>
             <span className="reverse"><Half n={now}/></span>
           </span>}
+          {before!==undefined && <span key={"shade"+now} className={"page-shade "+(forward?"ahead":"back")}/>}
           {before!==undefined && <span key={now} className={"flipping "+(forward?"ahead":"back")}
             onAnimationEnd={e=>{if(e.target===e.currentTarget)setSpread(old=>old.now===now ? {now}:old)}}>
             <span className="front"><Half n={before} right={forward}/></span>
             <span className="reverse"><Half n={now} right={!forward}/></span>
           </span>}
         </div>
-        <div className="leaves" onTouchStart={e=>{
-          swiped.current=false;
+        <div className="leaves" inert={moving} onTouchStart={e=>{
+          swipedAt.current=-Infinity;
           touch.current=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null;
-        }} onTouchEnd={swipe} onMouseDown={()=>swiped.current=false}>
+        }} onTouchEnd={swipe} onTouchCancel={()=>touch.current=null}>
           {[-1,1].map(d=><button key={d} aria-label={d<0?"Предыдущий разворот":"Следующий разворот"}
-            onClick={e=>{if(!e.detail||!swiped.current)step(d);swiped.current=false}}/>)}
+            onClick={e=>{if(!e.detail || performance.now()-swipedAt.current>450)step(d)}}/>)}
         </div>
         </>}
       </div>
-      {opened && <>
+      {opened && <div className="book-options" inert={moving}>
       <div className="sr-only" aria-live="polite">{pages[now].art}. <span lang="en">{pages[now].lines.join(" ")}</span></div>
       <div className="page-tabs">
         {pages.map((p,i)=><button key={i} aria-label={"Разворот "+(i+1)+". "+p.art}
@@ -188,7 +200,7 @@ export function Songbook() {
       </button>
       <p className="turn-hint">Или листай сама, касаясь страниц</p>
       <button type="button" className="shut-book" onClick={toggleCover}>Закрыть открытку</button>
-      </>}
+      </div>}
     </section>
   );
 }

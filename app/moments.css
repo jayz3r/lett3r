@@ -1,0 +1,57 @@
+.moment-key:not([hidden]) {
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  position:fixed;top:14px;left:12px;z-index:10;
+  min-width:42px;height:40px;padding:0 14px;
+  color:#ffebce;background:#0c152ed9;backdrop-filter:blur(14px);
+  border:1px solid #ffdfac57;border-radius:30px;
+  font:400 .84rem var(--mono);
+  animation:line-in .32s ease-out;
+}
+.moment-key svg,.moment-menu em { color:var(--gold) }
+.moment-menu {
+  width:min(92vw,430px);max-width:none;max-height:90dvh;
+  color:#fffaef;border-radius:22px;
+  overscroll-behavior:contain;
+  background:radial-gradient(ellipse at 88% 0,#47385675,transparent 58%),#10172e;
+  box-shadow:0 20px 90px #030613ab,0 0 0 1px #ffe2b560;
+}
+.moment-menu[open]{animation:menu-in .28s ease-out}
+.moment-menu::backdrop {background:#040715aa;backdrop-filter:blur(7px)}
+@keyframes menu-in {from{opacity:0;transform:translateY(12px) scale(.985)}}
+.moment-paper {padding:12px clamp(12px,4vw,21px) 14px}
+.moment-menu header,.moment-menu button,.pinned {
+  display:flex;align-items:center;gap:9px;
+}
+.moment-menu header {justify-content:space-between;margin-bottom:10px}
+.moment-menu h2 {font:500 clamp(1.55rem,7.7vw,2.1rem)/1.15 var(--display)}
+.moment-menu button {min-height:44px;border-radius:10px;text-align:left;line-height:1.1}
+.moment-menu button:focus-visible {outline-offset:0}
+.moment-menu header button,.pinned button:last-child {width:44px;justify-content:center;margin-right:-7px}
+.moment-menu nav {display:grid;grid-template-columns:1fr 1fr;gap:3px 6px}
+.moment-menu nav button {
+  font-size:clamp(1rem,4.6vw,1.22rem);padding:0 8px;
+}
+.moment-menu nav svg {color:#acbde4;flex-shrink:0;stroke-width:1.55}
+.moment-menu nav [aria-current] {color:var(--gold);background:#fff1bd13}
+.moment-menu nav [aria-current] svg {color:inherit}
+.moment-menu .keep-moment {
+  border-top:1px solid #fff3d62b;border-radius:0;
+  color:#ffc5cc;justify-content:center;
+  margin-top:12px;padding:14px 0 4px;width:100%;font:500 1.12rem/1.18 var(--book);
+}
+.pinned {padding:4px 7px 4px 12px;background:#ed9bae14;color:#ffc5cc;border-radius:12px;margin-bottom:10px}
+.pinned button:first-child {flex:1;font-size:1.24rem}
+.pinned small {display:block;color:#f1d9e3;font:400 .72rem/1.6 var(--mono)}
+#inside [tabindex="-1"],.intro[tabindex="-1"] {outline:none;scroll-margin-top:58px}
+#letter[tabindex="-1"] {scroll-margin-top:0}
+@media(hover:hover){
+  .moment-key:hover,.moment-menu button:hover {background:#293355}
+}
+@media(max-width:520px) {
+  .moment-key span { display:none }
+  .moment-key:not([hidden]) {padding:0}
+}
+@media(max-width:355px) {
+  .moment-menu nav button {gap:6px;padding:0 4px}
+  .moment-menu nav {column-gap:2px}
+}
