@@ -7,7 +7,8 @@ export const gestures = [
   {id:"nose", label:"Две ладони у носа", seconds:4.1, still:2.02},
   {id:"linked", label:"Пальцы в замок, ладони вперёд", seconds:4.5, still:2.8},
   {id:"beckon", label:"Согнутый указательный палец", seconds:3.85, still:1.4},
-  {id:"pinch", label:"Фокус с исчезающим пальцем", seconds:5.5, still:2.4}
+  {id:"pinch", label:"Фокус с исчезающим пальцем", seconds:5.5, still:2.4},
+  {id:"puppy", label:"Знак с согнутым безымянным пальцем и собачьими ушками", seconds:4.2, still:2.1}
 ] as const;
 type Gesture=typeof gestures[number]["id"];
 type C=CanvasRenderingContext2D;
@@ -57,7 +58,28 @@ function sky(c:C,t:number){
 // The face and hair come from Snowman. The closer view adds the collar,
 // zip, seams, and the two moving sleeves.
 const coat=["#785966","#303148","#131527","#0b1021","#24283d","#6e607d"];
-function portrait(c:C,x:number,y:number,tilt:number,blink:boolean,look:number){
+// These sit behind the hair in the same coordinates as the Snowman head.
+function puppyEars(c:C,t:number){
+  for(const side of [-1,1]){
+    const beat=t-(side>0?.13:0);
+    const flick=sin(PI*smooth(beat,1.1,1.52))-.34*sin(PI*smooth(beat,1.52,1.85))
+      +.8*sin(PI*smooth(beat,2.65,3.08));
+    c.save();
+    c.scale(side,1);c.translate(22,-29);
+    c.rotate(.32*(1-smooth(t,.1,.86))-.19*flick);
+    const fur=gradient(c,-10,-27,14,-5,"#bb7951","#623c32","#352335");
+    paint(c,"M-19 -6Q-12 -11 -9 -18L-9 -15Q-1 -26 7 -31Q12 -34 14 -28Q18 -21 16 -12L18 -14L16 -5L17 -6Q16 2 10 11Z",fur,"#39202a",1);
+    paint(c,"M-15 -6Q-3 -20 7 -27Q10 -29 11 -25Q15 -8 9 5Z",
+      gradient(c,0,-27,0,1,"#fff2ce","#f7ca98","#bd7857"));
+    paint(c,"M-9 -4Q-4 -11 3 -14Q8 -16 8 5Z",
+      gradient(c,0,-14,0,0,"#8d5139","#482638"),"#6a392d",.65);
+    paint(c,"M-9 -15Q-1 -25 7 -29M10 -29Q13 -28 14 -21","","#ffc38a99",1.25);
+    paint(c,"M-7 -13L-2 -16L-4 -13M9 -12L11 -7L8 -9","#ffe1b1");
+    c.restore();
+  }
+}
+
+function portrait(c:C,x:number,y:number,tilt:number,blink:boolean,look:number,earTime?:number){
   c.save();c.translate(x,y);
   const fabric=gradient(c,-85,42,80,125,...coat);
   paint(c,"M-76 246L-79 113Q-88 72 -57 66L-29 55L-16 40H16L31 56L61 66Q84 69 80 109L74 241Z",fabric,"#100f22",2);
@@ -73,6 +95,7 @@ function portrait(c:C,x:number,y:number,tilt:number,blink:boolean,look:number){
   paint(c,"M-2 104H2L1.5 116H-1.5Z","#d9c1a6");
   paint(c,"M34 114h6v3h-6Z","#fff3dd");paint(c,"M40 114h6v3h-6Z","#bc516c");
   c.save();c.rotate(tilt);c.scale(1.61,1.61);
+  if(earTime!==undefined)puppyEars(c,earTime);
   head(c,false,look,1,blink,0);
   c.restore();c.restore();
 }
@@ -228,6 +251,32 @@ function nose(c:C,bend:number){
   crease(c,"M-13 -33L-4 -7M-3 -35L4 -10");
 }
 
+// Back of the hand. The folded ring finger shows only its knuckle,
+// with its tip and the thumb tucked on the far side of the palm.
+function puppySign(c:C){
+  const skin=gradient(c,-27,-18,25,-71,"#c46a53","#f5a77d","#ffcc9e");
+  paint(c,`M-13 5
+    Q-14 -10 -20 -23 Q-22 -29 -27 -35
+    L-50 -61 C-55 -67 -48 -74 -42 -69
+    Q-30 -58 -22 -50 Q-19 -47 -18 -50
+    L-23 -60 C-27 -69 -15 -73 -11 -66
+    L-5 -55 Q-3 -53 -3 -57
+    L-14 -97 C-16 -106 -4 -109 -1 -100
+    Q6 -78 10 -61 Q11 -58 13 -62
+    Q21 -82 25 -99 C28 -108 40 -104 38 -95
+    L30 -62 Q27 -49 26 -39 Q25 -26 18 -13
+    Q14 -4 14 5 Q1 10 -13 5Z`,skin,line,1.25);
+  paint(c,"M-18 -50L-23 -60Q-24 -66 -19 -67Q-13 -70 -10 -62L-4 -50Q-10 -45 -18 -50",
+    gradient(c,-15,-68,-10,-45,"#ffd4a4","#f5a97e","#c76b5100"));
+  paint(c,"M-12 -96Q-13 -104 -6 -102M27 -96Q29 -104 35 -100M-49 -64Q-50 -69 -46 -68","","#ffe1bb",1.4);
+  for(const [x,y,angle] of [[-7.5,-98,-.28],[31.5,-97,.25],[-45.5,-64.5,-.72]]){
+    ellipse(c,x,y,3.95,4.8,"#de886c",angle);
+    ellipse(c,x,y-.6,3.55,4.35,"#ffe0c4",angle);
+  }
+  crease(c,"M-38 -50q2 -3 5 -4M-20 -58q3 -3 7 -3M-7 -76q4 -3 8 -2M22 -77q4 -1 8 2");
+  paint(c,"M-16 -44Q-9 -36 -6 -22M-1 -47Q3 -40 3 -28M17 -45Q17 -37 14 -28","","#ba603b5c",1.15);
+}
+
 export function drawGesture(c:C,id:Gesture,t:number){
   const size=c.canvas.width;
   if(!size)return;
@@ -238,10 +287,11 @@ export function drawGesture(c:C,id:Gesture,t:number){
   const wave=sin(t*6);
   const join=smooth(t,.8,1.36);
   const breath=1.5*sin(t*2.4);
-  const turn=id==="nose"?1:id==="letter"?-.67:id==="beckon"||id==="pinch"?-.57:0;
+  const puppy=id==="puppy";
+  const turn=id==="nose"?1:puppy?-.82:id==="letter"?-.67:id==="beckon"||id==="pinch"?-.57:0;
   const x=160+35*turn*lift;
-  const y=100+breath+(id==="antlers"?11*lift:0);
-  const tilt=lift*((id==="heart"?.1:-.035)+.04*sin(t*3));
+  const y=100+breath+(puppy?30:id==="antlers"?11*lift:0);
+  const tilt=lift*(puppy?-.12+.06*sin(t*3):(id==="heart"?.1:-.035)+.04*sin(t*3));
   const blink=(t>1.56&&t<1.71)||(t>3.09&&t<3.24)||(id==="heart"&&t>2.94);
   const reach=smooth(t,.04,.88);
   const upper: Array<()=>void>=[],lower:Array<()=>void>=[],hands:Array<()=>void>=[];
@@ -268,6 +318,13 @@ export function drawGesture(c:C,id:Gesture,t:number){
   const rest=()=>arm(-1,x-80,272,x-48,407,()=>{});
   let overlay:(()=>void)|undefined;
   switch(id){
+    case "puppy":{
+      rest();
+      const sway=sin(PI*smooth(t,1,2.35))-sin(PI*smooth(t,2.35,3.65));
+      arm(1,209,309,236+2*sway,235+breath,()=>puppySign(c),
+        {scale:1.22+.05*join,angle:-.015+.065*sway});
+      break;
+    }
     case "heart":{
       rest();
       const pulse=sin(PI*smooth(t,1,1.57))+sin(PI*smooth(t,2.14,2.66));
@@ -336,7 +393,7 @@ export function drawGesture(c:C,id:Gesture,t:number){
     }
   }
   upper.forEach(draw=>draw());
-  portrait(c,x,y,tilt,blink,id==="nose"?-.22:.02);
+  portrait(c,x,y,tilt,blink,id==="nose"?-.22:.02,puppy?t:undefined);
   lower.forEach(draw=>draw());
   hands.forEach(draw=>draw());
   overlay?.();

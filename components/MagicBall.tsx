@@ -103,7 +103,7 @@ export function MagicBall(){
       </button>
     </div>
     <div role="status" className="sr-only">{active?gestures[index].label:""}</div>
-    <div className="constellation-keys" role="group" aria-label="Семь жестов">
+    <div className="constellation-keys" role="group" aria-label={"Наши жесты, всего "+gestures.length}>
       {gestures.map((g,i)=><button key={g.id} type="button"
         data-lit={seen.includes(i)} aria-label={"Жест "+(i+1)+(seen.includes(i)?". "+g.label:"")}
         aria-pressed={index===i} onClick={()=>show(i)}>
